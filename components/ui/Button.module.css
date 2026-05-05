@@ -1,0 +1,99 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out),
+              transform var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
+  position: relative;
+  white-space: nowrap;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Variants */
+.primary {
+  background-color: var(--color-brand-500);
+  color: var(--color-on-primary);
+}
+.primary:hover:not(:disabled) {
+  background-color: var(--color-brand-600);
+}
+
+.secondary {
+  background-color: transparent;
+  color: var(--color-ink-900);
+  border: 1px solid var(--color-ink-100);
+}
+.secondary:hover:not(:disabled) {
+  background-color: var(--color-ink-50);
+}
+
+.ghost {
+  background-color: transparent;
+  color: var(--color-ink-700);
+}
+.ghost:hover:not(:disabled) {
+  background-color: var(--color-ink-50);
+}
+
+.danger {
+  background-color: var(--color-danger-500);
+  color: #fff;
+}
+.danger:hover:not(:disabled) {
+  background-color: hsl(4, 74%, 42%);
+}
+
+/* Sizes */
+.sm {
+  height: 36px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+.md {
+  height: 44px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-base);
+}
+.lg {
+  height: 52px;
+  padding: 0 var(--space-5);
+  font-size: var(--text-lg);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+/* Spinner */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.hiddenLabel {
+  visibility: hidden;
+  position: absolute;
+}

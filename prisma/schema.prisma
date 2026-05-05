@@ -1,0 +1,58 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                     String    @id @default(cuid())
+  name                   String
+  email                  String    @unique
+  businessName           String
+  passwordHash           String
+  hasCompletedOnboarding Boolean   @default(false)
+  resetToken             String?   @unique
+  resetTokenExpiry       DateTime?
+  createdAt              DateTime  @default(now())
+  products               Product[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String   @default("")
+  price       Int // stored in kobo (smallest unit)
+  imageUrl    String
+  slug        String   @unique
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders      Order[]
+
+  @@index([userId])
+}
+
+model Order {
+  id                   String   @id @default(cuid())
+  productId            String
+  buyerEmail           String?
+  amount               Int // stored in kobo
+  status               String   @default("pending")
+  transactionReference String   @unique
+  createdAt            DateTime @default(now())
+  product              Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  payment              Payment?
+
+  @@index([productId])
+}
+
+model Payment {
+  id               String    @id @default(cuid())
+  orderId          String    @unique
+  gatewayReference String
+  status           String
+  paidAt           DateTime?
+  order            Order     @relation(fields: [orderId], references: [id])
+}
