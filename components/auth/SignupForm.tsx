@@ -91,6 +91,7 @@ export function SignupForm(): React.ReactElement {
         } else {
           setError(body.error ?? "Something went wrong. Please try again.");
         }
+        setIsLoading(false);
         return;
       }
 
@@ -100,6 +101,9 @@ export function SignupForm(): React.ReactElement {
         redirect: false,
       });
 
+      // On success paths we deliberately do NOT reset isLoading — router.push
+      // is non-blocking, so flipping the button back to "Create account"
+      // before the next page mounts causes a visible label flash.
       if (signInResult?.error) {
         router.push("/auth");
         return;
@@ -108,7 +112,6 @@ export function SignupForm(): React.ReactElement {
       router.push("/onboarding");
     } catch {
       setError("Network error. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   }
@@ -196,7 +199,9 @@ export function SignupForm(): React.ReactElement {
           }}
         >
           Continue
-          <ArrowRight size={20} aria-hidden="true" />
+          <span className={styles.continueBtnIcon}>
+            <ArrowRight size={20} aria-hidden="true" />
+          </span>
         </button>
       </div>
     );
@@ -238,15 +243,17 @@ export function SignupForm(): React.ReactElement {
         }}
         error={passwordError}
         endAdornment={
-          <button
-            type="button"
-            className={styles.togglePassword}
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            onClick={() => setShowPassword((prev) => !prev)}
-            tabIndex={-1}
-          >
-            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
+          password.length > 0 ? (
+            <button
+              type="button"
+              className={styles.togglePassword}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((prev) => !prev)}
+              tabIndex={-1}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          ) : undefined
         }
       />
       {passwordTouched && nextUnmetRule && !passwordError && (
@@ -259,8 +266,16 @@ export function SignupForm(): React.ReactElement {
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" fullWidth isLoading={isLoading}>
-        Create account
+      <Button
+        type="submit"
+        size="lg"
+        fullWidth
+        disabled={isLoading}
+        aria-busy={isLoading}
+      >
+        <span aria-live="polite">
+          {isLoading ? "Creating account…" : "Create account"}
+        </span>
       </Button>
       <button
         type="button"

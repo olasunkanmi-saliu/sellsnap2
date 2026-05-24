@@ -52,10 +52,10 @@
 
 .danger {
   background-color: var(--color-danger-500);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 .danger:hover:not(:disabled) {
-  background-color: hsl(4, 74%, 42%);
+  filter: brightness(0.85);
 }
 
 /* Sizes */

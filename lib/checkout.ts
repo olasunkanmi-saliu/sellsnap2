@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { initiatePayment } from "@/lib/flutterwave/client";
 import { koboToMajor } from "@/lib/utils/format-currency";
 import { NotFoundError } from "@/lib/utils/errors";
+import { logPaymentEvent } from "@/lib/payment-log";
 
 /**
  * Create a checkout session: looks up product, creates pending Order,
@@ -26,6 +27,9 @@ export async function createCheckoutSession(
   const txRef = `ss_${createId()}`;
   const email = buyerEmail ?? `buyer-${txRef}@sellsnap.dev`;
 
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 24 hours
+
   const order = await prisma.order.create({
     data: {
       productId: product.id,
@@ -33,22 +37,9 @@ export async function createCheckoutSession(
       status: "pending",
       transactionReference: txRef,
       buyerEmail: buyerEmail ?? null,
+      expiresAt,
     },
   });
-
-  // Mock checkout if using dummy token
-  if (env.FLW_SECRET_KEY.includes("mock")) {
-    const mockUrl = new URL(`${env.APP_URL}/mock-payment`);
-    mockUrl.searchParams.set("tx_ref", txRef);
-    mockUrl.searchParams.set("amount", koboToMajor(product.price).toString());
-    mockUrl.searchParams.set("order_id", order.id);
-    mockUrl.searchParams.set("redirect_url", `${env.APP_URL}/p/${product.slug}/confirm`);
-    
-    return {
-      checkoutUrl: mockUrl.toString(),
-      orderId: order.id,
-    };
-  }
 
   const flw = await initiatePayment({
     txRef,
@@ -68,6 +59,10 @@ export async function createCheckoutSession(
       productId: product.id,
       sellerId: product.userId,
     },
+  });
+
+  void logPaymentEvent(order.id, "checkout.initiated", {
+    flwLink: flw.data.link,
   });
 
   return {

@@ -84,6 +84,38 @@
 }
 
 /* ─────────────────────────────────────────────
+ *  Dark Mode Overrides
+ *  Per design-tokens.css dark palette
+ * ───────────────────────────────────────────── */
+[data-theme="dark"] {
+  --color-brand-500: var(--color-primary);
+  --color-brand-600: hsl(142, 71%, 55%);
+  --color-brand-700: hsl(142, 71%, 65%);
+  --color-brand-50: hsl(144, 100%, 12%);
+  --color-brand-100: hsl(144, 100%, 16%);
+
+  --color-ink-900: hsl(0, 2%, 89%);
+  --color-ink-700: hsl(0, 1%, 78%);
+  --color-ink-500: hsl(0, 0%, 57%);
+  --color-ink-300: hsl(180, 1%, 28%);
+  --color-ink-100: hsl(180, 1%, 28%);
+  --color-ink-50: hsl(192, 2%, 13%);
+  --color-surface: hsl(108, 1%, 7%);
+  --color-canvas: hsl(108, 1%, 7%);
+
+  --color-success-500: hsl(148, 80%, 65%);
+  --color-success-50: hsl(148, 80%, 15%);
+  --color-danger-500: hsl(4, 74%, 69%);
+  --color-danger-50: hsl(4, 74%, 15%);
+  --color-warning-500: hsl(27, 95%, 64%);
+  --color-warning-50: hsl(27, 95%, 15%);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* ─────────────────────────────────────────────
  *  Base Reset
  * ───────────────────────────────────────────── */
 *,

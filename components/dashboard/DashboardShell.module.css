@@ -98,12 +98,26 @@
   font-weight: var(--weight-semibold);
 }
 
-.businessName {
+.userInfo {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.businessName {
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink-900);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userName {
+  font-size: var(--text-xs);
+  color: var(--color-ink-500);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { BuyerEmailField } from "./BuyerEmailField";
@@ -46,15 +47,16 @@ export function PayNowButton({
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.card}>
       {error && (
         <p className={styles.error} role="alert">
           {error}
         </p>
       )}
-      <div style={{ marginBottom: "var(--space-3)" }}>
-        <BuyerEmailField value={email} onChange={(e) => setEmail(e.target.value)} />
-      </div>
+      <BuyerEmailField
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
       <Button
         size="lg"
         fullWidth
@@ -63,6 +65,10 @@ export function PayNowButton({
       >
         Pay Now
       </Button>
+      <p className={styles.secured}>
+        <Lock size={14} aria-hidden="true" />
+        Secured by Flutterwave
+      </p>
     </div>
   );
 }

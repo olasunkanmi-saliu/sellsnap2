@@ -2,16 +2,18 @@
  * Convert kobo (integer) to a formatted NGN display string.
  * Used in ProductShowcase, OrderRow, StatsPanel.
  *
- * @example formatCurrency(125000) → "₦1,250"
- * @example formatCurrency(10000) → "₦100"
+ * Always shows 2 decimal places so kobo is visible to the seller.
+ *
+ * @example formatCurrency(125050) → "₦1,250.50"
+ * @example formatCurrency(10000)  → "₦100.00"
  */
 export function formatCurrency(kobo: number): string {
   const naira = kobo / 100;
   return new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency: "NGN",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(naira);
 }
 

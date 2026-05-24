@@ -19,6 +19,7 @@ export function LoginForm(): React.ReactElement {
     password?: string;
   }>({});
   const [showPassword, setShowPassword] = useState(false);
+  const [passwordHasContent, setPasswordHasContent] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -82,18 +83,23 @@ export function LoginForm(): React.ReactElement {
         autoComplete="current-password"
         required
         error={fieldErrors.password}
-        onChange={() => setFieldErrors((prev) => ({ ...prev, password: undefined }))}
+        onChange={(e) => {
+          setPasswordHasContent(e.target.value.length > 0);
+          setFieldErrors((prev) => ({ ...prev, password: undefined }));
+        }}
         labelEnd={<Link href="/auth/forgot-password" className={styles.forgotLink}>Forgot password?</Link>}
         endAdornment={
-          <button
-            type="button"
-            className={styles.togglePassword}
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            onClick={() => setShowPassword((prev) => !prev)}
-            tabIndex={-1}
-          >
-            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
+          passwordHasContent ? (
+            <button
+              type="button"
+              className={styles.togglePassword}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((prev) => !prev)}
+              tabIndex={-1}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          ) : undefined
         }
       />
       {error && (

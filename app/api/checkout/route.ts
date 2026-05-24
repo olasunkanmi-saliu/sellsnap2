@@ -3,10 +3,14 @@ import { NextResponse } from "next/server";
 import { createCheckoutSession } from "@/lib/checkout";
 import { checkoutSchema } from "@/lib/validation/checkout";
 import { logger } from "@/lib/utils/logger";
+import { rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const limited = rateLimit(request, RATE_LIMITS.checkout);
+  if (limited) return limited;
+
   let json: unknown;
   try {
     json = await request.json();

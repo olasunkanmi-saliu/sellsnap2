@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/db";
+import { sendPasswordResetEmail } from "@/lib/email";
+import { rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    const limited = rateLimit(request, RATE_LIMITS.forgotPassword);
+    if (limited) return limited;
+
     const { email } = await request.json();
 
     if (!email || typeof email !== "string") {
@@ -21,11 +26,14 @@ export async function POST(request: Request) {
         data: { resetToken, resetTokenExpiry },
       });
 
-      const resetUrl = `${process.env.APP_URL}/auth/reset-password?token=${resetToken}`;
-
-      console.log(`[FORGOT PASSWORD] Reset link for ${email}: ${resetUrl}`);
+      const resetUrl = `${process.env.APP_URL ?? ""}/auth/reset-password?token=${resetToken}`;
+      // Fire-and-forget: sendPasswordResetEmail catches its own errors, and the
+      // route always responds 200 anyway (timing-attack mitigation), so awaiting
+      // would only add Resend's round-trip to the user's response time.
+      void sendPasswordResetEmail(user.email, resetUrl);
     }
 
+    // Always respond 200 — never reveal whether the email exists in the DB.
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Something went wrong" }, { status: 500 });

@@ -26,6 +26,29 @@
   margin: 0;
 }
 
+.trendUp,
+.trendDown,
+.trendNeutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  margin: 0;
+}
+
+.trendUp {
+  color: var(--color-success-500);
+}
+
+.trendDown {
+  color: var(--color-danger-500);
+}
+
+.trendNeutral {
+  color: var(--color-ink-500);
+}
+
 @media (min-width: 768px) {
   .grid {
     grid-template-columns: repeat(3, 1fr);

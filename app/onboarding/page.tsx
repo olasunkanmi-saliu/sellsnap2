@@ -3,6 +3,13 @@ import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { OnboardingClient } from "@/components/onboarding/OnboardingClient";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Get started — SellSnap",
+  robots: { index: false, follow: false },
+};
+
 type Props = {
   searchParams: Promise<{ step?: string }>;
 };

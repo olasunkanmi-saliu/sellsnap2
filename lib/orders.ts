@@ -67,15 +67,72 @@ export async function getDashboardStats(userId: string): Promise<{
   totalRevenue: number;
   paidOrders: number;
   activeProducts: number;
+  thisMonthRevenue: number;
+  lastMonthRevenue: number;
+  thisMonthOrders: number;
+  lastMonthOrders: number;
+  thisMonthProductsAdded: number;
+  lastMonthProductsAdded: number;
 }> {
-  const [totalOrders, paidOrders, revenue, activeProducts] = await Promise.all([
-    prisma.order.count({ where: { product: { userId } } }),
+  const now = new Date();
+  const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+
+  const notExpired = { product: { userId }, status: { not: "expired" as const } };
+
+  const [
+    totalOrders,
+    paidOrders,
+    revenue,
+    activeProducts,
+    thisMonthRevenue,
+    lastMonthRevenue,
+    thisMonthOrders,
+    lastMonthOrders,
+    thisMonthProductsAdded,
+    lastMonthProductsAdded,
+  ] = await Promise.all([
+    prisma.order.count({ where: notExpired }),
     prisma.order.count({ where: { product: { userId }, status: "paid" } }),
     prisma.order.aggregate({
       where: { product: { userId }, status: "paid" },
       _sum: { amount: true },
     }),
     prisma.product.count({ where: { userId } }),
+    prisma.order.aggregate({
+      where: {
+        product: { userId },
+        status: "paid",
+        createdAt: { gte: startOfThisMonth },
+      },
+      _sum: { amount: true },
+    }),
+    prisma.order.aggregate({
+      where: {
+        product: { userId },
+        status: "paid",
+        createdAt: { gte: startOfLastMonth, lt: startOfThisMonth },
+      },
+      _sum: { amount: true },
+    }),
+    prisma.order.count({
+      where: { ...notExpired, createdAt: { gte: startOfThisMonth } },
+    }),
+    prisma.order.count({
+      where: {
+        ...notExpired,
+        createdAt: { gte: startOfLastMonth, lt: startOfThisMonth },
+      },
+    }),
+    prisma.product.count({
+      where: { userId, createdAt: { gte: startOfThisMonth } },
+    }),
+    prisma.product.count({
+      where: {
+        userId,
+        createdAt: { gte: startOfLastMonth, lt: startOfThisMonth },
+      },
+    }),
   ]);
 
   return {
@@ -83,5 +140,11 @@ export async function getDashboardStats(userId: string): Promise<{
     paidOrders,
     totalRevenue: revenue._sum.amount ?? 0,
     activeProducts,
+    thisMonthRevenue: thisMonthRevenue._sum.amount ?? 0,
+    lastMonthRevenue: lastMonthRevenue._sum.amount ?? 0,
+    thisMonthOrders,
+    lastMonthOrders,
+    thisMonthProductsAdded,
+    lastMonthProductsAdded,
   };
 }

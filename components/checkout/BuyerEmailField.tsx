@@ -19,11 +19,11 @@ export function BuyerEmailField({
       id="buyer-email"
       name="buyerEmail"
       type="email"
-      label="Your email (optional)"
+      label="Your Email"
       value={value}
       onChange={onChange}
       error={error}
-      placeholder="For receipt"
+      placeholder="Where should we send your receipt?"
       inputMode="email"
       autoComplete="email"
       {...rest}

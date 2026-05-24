@@ -41,7 +41,7 @@ export function ProductCard({
             View link →
           </Link>
           <div className={styles.buttons}>
-            <Link href={`/dashboard/products/${id}/edit`} className={styles.editBtn}>
+            <Link href={`/products/${id}/edit`} className={styles.editBtn}>
               Edit
             </Link>
             {onDelete && (

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 
-import { requireSession } from "@/lib/auth";
+import { requirePageSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getDashboardStats } from "@/lib/orders";
+import { toOrderStatus } from "@/lib/utils/order-status";
 import { StatsPanel } from "@/components/dashboard/StatsPanel";
-import { OrderRow } from "@/components/dashboard/OrderRow";
+import { OrdersTable } from "@/components/dashboard/OrdersTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 
@@ -17,17 +18,8 @@ export const metadata: Metadata = {
   title: "Dashboard — SellSnap",
 };
 
-const VALID_STATUSES = ["pending", "paid", "failed"] as const;
-function toStatus(value: string): "pending" | "paid" | "failed" {
-  if (VALID_STATUSES.includes(value as "pending" | "paid" | "failed")) {
-    return value as "pending" | "paid" | "failed";
-  }
-  return "pending";
-}
-
 export default async function DashboardPage() {
-  const session = await requireSession();
-  if (!session?.user?.id) return null;
+  const session = await requirePageSession();
 
   const [stats, recentOrders] = await Promise.all([
     getDashboardStats(session.user.id),
@@ -50,7 +42,7 @@ export default async function DashboardPage() {
             <p className={styles.subtitle}>Welcome back, {userName}</p>
           )}
         </div>
-        <Link href="/dashboard/products/new">
+        <Link href="/products/new">
           <Button variant="primary" size="md">
             Create product
           </Button>
@@ -61,6 +53,12 @@ export default async function DashboardPage() {
         totalRevenue={stats.totalRevenue}
         totalOrders={stats.totalOrders}
         activeProducts={stats.activeProducts}
+        thisMonthRevenue={stats.thisMonthRevenue}
+        lastMonthRevenue={stats.lastMonthRevenue}
+        thisMonthOrders={stats.thisMonthOrders}
+        lastMonthOrders={stats.lastMonthOrders}
+        thisMonthProductsAdded={stats.thisMonthProductsAdded}
+        lastMonthProductsAdded={stats.lastMonthProductsAdded}
       />
 
       <section className={styles.section}>
@@ -72,18 +70,15 @@ export default async function DashboardPage() {
             description="Share your products to start receiving orders."
           />
         ) : (
-          <div className={styles.list}>
-            {recentOrders.map((order) => (
-              <OrderRow
-                key={order.id}
-                productName={order.product.name}
-                amount={order.amount}
-                status={toStatus(order.status)}
-                buyerEmail={order.buyerEmail}
-                createdAt={order.createdAt}
-              />
-            ))}
-          </div>
+          <OrdersTable
+            orders={recentOrders.map((order) => ({
+              id: order.id,
+              productName: order.product.name,
+              amount: order.amount,
+              status: toOrderStatus(order.status),
+              createdAt: order.createdAt,
+            }))}
+          />
         )}
       </section>
     </div>

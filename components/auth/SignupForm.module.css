@@ -75,6 +75,17 @@
   background: var(--color-brand-600);
 }
 
+.continueBtnIcon {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 540px) {
+  .continueBtnIcon {
+    display: none;
+  }
+}
+
 .togglePassword {
   display: flex;
   align-items: center;
@@ -86,7 +97,7 @@
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-ink-400);
+  color: var(--color-ink-500);
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-out);
 }

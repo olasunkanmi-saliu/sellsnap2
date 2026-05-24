@@ -1,5 +1,3 @@
-import { notFound } from "next/navigation";
-
 import { getProductBySlug } from "@/lib/products";
 import { ProductShowcase } from "@/components/product/ProductShowcase";
 import { PayNowButton } from "@/components/checkout/PayNowButton";
@@ -63,10 +61,8 @@ export default async function ProductPage({ params }: Props) {
         name={product.name}
         price={product.price}
         description={product.description}
-        sellerName={product.user.businessName}
+        checkout={<PayNowButton productId={product.id} />}
       />
-      <div className={styles.paySpace} />
-      <PayNowButton productId={product.id} />
     </div>
   );
 }

@@ -4,8 +4,12 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { signupSchema } from "@/lib/validation/auth";
 import { logger } from "@/lib/utils/logger";
+import { rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const limited = rateLimit(request, RATE_LIMITS.signup);
+  if (limited) return limited;
+
   let json: unknown;
   try {
     json = await request.json();

@@ -34,16 +34,25 @@ model Product {
   @@index([userId])
 }
 
+enum OrderStatus {
+  pending
+  paid
+  failed
+  expired
+}
+
 model Order {
-  id                   String   @id @default(cuid())
+  id                   String      @id @default(cuid())
   productId            String
   buyerEmail           String?
   amount               Int // stored in kobo
-  status               String   @default("pending")
-  transactionReference String   @unique
-  createdAt            DateTime @default(now())
-  product              Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  status               OrderStatus @default(pending)
+  transactionReference String      @unique
+  expiresAt            DateTime?
+  createdAt            DateTime    @default(now())
+  product              Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
   payment              Payment?
+  paymentLogs          PaymentLog[]
 
   @@index([productId])
 }
@@ -55,4 +64,16 @@ model Payment {
   status           String
   paidAt           DateTime?
   order            Order     @relation(fields: [orderId], references: [id])
+}
+
+model PaymentLog {
+  id        String   @id @default(cuid())
+  orderId   String
+  event     String
+  details   String?
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@index([createdAt])
 }

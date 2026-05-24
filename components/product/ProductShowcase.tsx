@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { formatCurrency } from "@/lib/utils/format-currency";
+import { getInitials } from "@/lib/utils/initials";
 
 import styles from "./ProductShowcase.module.css";
 
@@ -9,7 +10,7 @@ type ProductShowcaseProps = {
   name: string;
   price: number;
   description: string;
-  sellerName: string;
+  checkout: React.ReactNode;
 };
 
 export function ProductShowcase({
@@ -17,28 +18,43 @@ export function ProductShowcase({
   name,
   price,
   description,
-  sellerName,
+  checkout,
 }: ProductShowcaseProps): React.ReactElement {
+  const initial = getInitials(name).charAt(0);
+
   return (
-    <div className={styles.showcase}>
-      <div className={styles.imageWrap}>
-        <Image
-          src={imageUrl}
-          alt={name}
-          fill
-          priority
-          sizes="(min-width: 480px) 480px, 100vw"
-          className={styles.image}
-        />
+    <article className={styles.card}>
+      <header className={styles.header}>
+        <span className={styles.avatar} aria-hidden="true">{initial}</span>
+        <span className={styles.sellerName}>{name}</span>
+      </header>
+      <div className={styles.body}>
+        <div className={styles.imageCol}>
+          <Image
+            src={imageUrl}
+            alt={name}
+            fill
+            priority
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className={styles.image}
+          />
+        </div>
+        <div className={styles.rightCol}>
+          <div className={styles.info}>
+            <p className={styles.price}>{formatCurrency(price)}</p>
+            {description && (
+              <>
+                <hr className={styles.divider} />
+                <div className={styles.descriptionBlock}>
+                  <p className={styles.descriptionLabel}>Description</p>
+                  <p className={styles.descriptionText}>{description}</p>
+                </div>
+              </>
+            )}
+          </div>
+          {checkout}
+        </div>
       </div>
-      <div className={styles.content}>
-        <p className={styles.seller}>{sellerName}</p>
-        <h1 className={styles.name}>{name}</h1>
-        <p className={styles.price}>{formatCurrency(price)}</p>
-        {description && (
-          <p className={styles.description}>{description}</p>
-        )}
-      </div>
-    </div>
+    </article>
   );
 }

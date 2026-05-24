@@ -8,7 +8,7 @@ type OnboardingStepProps = {
   totalSteps?: number;
   title: string;
   titleIcon?: React.ReactNode;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   children?: React.ReactNode;
   primaryAction: React.ReactNode;
   backHref?: string;

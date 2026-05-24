@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/db";
 
@@ -74,9 +75,31 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
 /**
  * Require an authenticated session. Returns the session or null.
- * Use in API routes and Server Components that need auth.
+ * Use in API routes that need to handle the missing-session case explicitly
+ * (e.g., return a 401 JSON response).
  */
 export async function requireSession() {
   const session = await auth();
   return session;
+}
+
+/**
+ * Require an authenticated session for a Server Component / page. Redirects
+ * to /auth if there is no session. Return type is the non-null session, so
+ * callers can read `session.user.id` without a defensive null check.
+ *
+ * Do NOT use in API routes — `redirect()` produces a 307 response, not the
+ * 401 JSON those routes are expected to return.
+ */
+export async function requirePageSession() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    redirect("/auth");
+  }
+  // redirect() has type `never` so this code is only reachable when the
+  // session is fully populated. Cast widens the inferred type so callers can
+  // read `session.user.id` without further narrowing.
+  return session as NonNullable<typeof session> & {
+    user: NonNullable<NonNullable<typeof session>["user"]> & { id: string };
+  };
 }

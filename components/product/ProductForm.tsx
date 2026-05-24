@@ -34,8 +34,7 @@ export function ProductForm({
   );
 
   function handlePriceChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const raw = e.target.value.replace(/[^0-9]/g, "");
-    setPriceInput(raw);
+    setPriceInput(e.target.value);
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -52,8 +51,9 @@ export function ProductForm({
     }
 
     const naira = Number(priceInput);
-    const priceKobo = naira * 100;
-    if (priceKobo < 10000) {
+    // Math.round guards against floating-point drift, e.g. 200.5 * 100 → 20049.999...
+    const priceKobo = Math.round(naira * 100);
+    if (!Number.isFinite(priceKobo) || priceKobo < 10000) {
       setError("Please set a price of at least ₦100.");
       setIsLoading(false);
       return;
@@ -86,9 +86,9 @@ export function ProductForm({
       }
 
       if (mode === "create") {
-        router.push(`/dashboard/products/${body.data.id}/share`);
+            router.push(`/products/${body.data.id}/share`);
       } else {
-        router.push("/dashboard/products");
+            router.push("/products");
       }
     } catch {
       setError("Network error. Please try again.");
@@ -132,10 +132,11 @@ export function ProductForm({
               <Input
                 id="product-price"
                 label="Price (NGN)"
-                type="text"
-                inputMode="numeric"
+                type="number"
+                step="0.01"
+                min="100"
                 required
-                placeholder="E.g. 15000"
+                placeholder="E.g. 15000.00"
                 value={priceInput}
                 onChange={handlePriceChange}
               />
@@ -167,7 +168,7 @@ export function ProductForm({
           type="button"
           variant="secondary"
           size="md"
-          onClick={() => router.push("/dashboard/products")}
+          onClick={() => router.push("/products")}
         >
           Cancel
         </Button>

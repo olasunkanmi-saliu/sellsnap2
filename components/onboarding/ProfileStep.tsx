@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, User } from "lucide-react";
 
 import { OnboardingStep } from "@/components/onboarding/OnboardingStep";
 import { OnboardingPreview, InfoBanner } from "@/components/onboarding/Preview";
+import { useCompleteOnboarding } from "@/components/onboarding/useCompleteOnboarding";
 import { getInitials } from "@/lib/utils/initials";
 import styles from "./OnboardingCTA.module.css";
 
@@ -16,52 +17,41 @@ type ProfileStepProps = {
 
 export function ProfileStep({ fullName, businessName }: ProfileStepProps) {
   const router = useRouter();
-  const [isSkipping, setIsSkipping] = useState(false);
+  const { isCompleting, complete } = useCompleteOnboarding();
   const initial = getInitials(fullName || businessName).charAt(0);
-
-  async function handleSkip() {
-    setIsSkipping(true);
-    try {
-      await fetch("/api/onboarding/complete", { method: "POST" });
-    } catch {
-      // Redirect even if API call fails
-    }
-    router.replace("/dashboard");
-  }
 
   return (
     <OnboardingStep
       step={2}
-      title="Your profile looks great"
+      title="Your Profile Looks Great"
       titleIcon={<User size={22} aria-hidden="true" />}
-      subtitle="Here's how buyers will see your seller details on every product page. You can update these anytime from Settings."
-      backHref="/onboarding?step=welcome"
+      subtitle={<>Buyers see this on every product page.<br />Update anytime in Settings.</>}
       primaryAction={
         <button
           type="button"
           onClick={() => router.push("/onboarding?step=ready")}
-          className={styles.cta}
+          className={`${styles.cta} ${styles.ctaFullWidth}`}
         >
-          Looks good, continue <ArrowRight size={20} aria-hidden="true" />
+          Looks Good, Continue <ArrowRight size={20} aria-hidden="true" />
         </button>
       }
       footer={
-        <button
-          type="button"
-          onClick={handleSkip}
-          disabled={isSkipping}
-          style={{
-            background: "none",
-            border: "none",
-            color: "var(--color-ink-500)",
-            cursor: "pointer",
-            fontSize: "var(--text-sm)",
-            fontWeight: "var(--weight-medium)",
-            padding: 0,
-          }}
-        >
-          {isSkipping ? "Skipping…" : "Skip onboarding"}
-        </button>
+        <div className={styles.footerRow}>
+          <Link href="/onboarding?step=welcome" className={styles.skip}>
+            Go back
+          </Link>
+          <button
+            type="button"
+            onClick={complete}
+            disabled={isCompleting}
+            aria-busy={isCompleting}
+            className={styles.skip}
+          >
+            <span aria-live="polite">
+              {isCompleting ? "Skipping…" : "Skip"}
+            </span>
+          </button>
+        </div>
       }
     >
       <OnboardingPreview
@@ -71,9 +61,6 @@ export function ProfileStep({ fullName, businessName }: ProfileStepProps) {
           { label: "Business name", value: businessName || "—" },
         ]}
       />
-      <InfoBanner>
-        Your payment link will show your business name to buyers.
-      </InfoBanner>
     </OnboardingStep>
   );
 }

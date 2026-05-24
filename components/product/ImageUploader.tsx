@@ -18,6 +18,7 @@ export function ImageUploader({
   const [isUploading, setIsUploading] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [justUploaded, setJustUploaded] = useState(false);
 
   const uploadFile = useCallback(
     async (file: File) => {
@@ -32,6 +33,7 @@ export function ImageUploader({
       }
 
       setError(null);
+      setJustUploaded(false);
 
       const previewUrl = URL.createObjectURL(file);
       setPreview(previewUrl);
@@ -54,6 +56,7 @@ export function ImageUploader({
         }
 
         onUploadComplete(body.data.url);
+        setJustUploaded(true);
       } catch {
         setError("Upload failed. Please try again.");
         setPreview(null);
@@ -137,6 +140,11 @@ export function ImageUploader({
       {error && (
         <p className={styles.error} role="alert">
           {error}
+        </p>
+      )}
+      {justUploaded && !isUploading && !error && (
+        <p className={styles.success} role="status">
+          Image uploaded successfully
         </p>
       )}
     </div>

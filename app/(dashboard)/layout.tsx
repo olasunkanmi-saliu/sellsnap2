@@ -16,7 +16,7 @@ export default async function DashboardLayout({
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { hasCompletedOnboarding: true, businessName: true },
+    select: { hasCompletedOnboarding: true, businessName: true, name: true },
   });
 
   if (user && !user.hasCompletedOnboarding) {
@@ -24,8 +24,11 @@ export default async function DashboardLayout({
   }
 
   const businessName = user?.businessName ?? session.user.name ?? "Seller";
+  const userName = user?.name ?? session.user.name ?? "";
 
   return (
-    <DashboardShell businessName={businessName}>{children}</DashboardShell>
+    <DashboardShell businessName={businessName} userName={userName}>
+      {children}
+    </DashboardShell>
   );
 }

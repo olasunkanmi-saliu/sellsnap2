@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
+import { rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    const limited = rateLimit(request, RATE_LIMITS.resetPassword);
+    if (limited) return limited;
+
     const { token, password } = await request.json();
 
     if (!token || typeof token !== "string") {

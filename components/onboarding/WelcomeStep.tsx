@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { OnboardingStep } from "@/components/onboarding/OnboardingStep";
+import { useCompleteOnboarding } from "@/components/onboarding/useCompleteOnboarding";
 import styles from "./OnboardingCTA.module.css";
 
 type WelcomeStepProps = {
@@ -12,6 +13,7 @@ type WelcomeStepProps = {
 
 export function WelcomeStep({ firstName }: WelcomeStepProps) {
   const router = useRouter();
+  const { isCompleting, complete } = useCompleteOnboarding();
 
   return (
     <OnboardingStep
@@ -23,9 +25,22 @@ export function WelcomeStep({ firstName }: WelcomeStepProps) {
         <button
           type="button"
           onClick={() => router.push("/onboarding?step=profile")}
-          className={styles.cta}
+          className={`${styles.cta} ${styles.ctaMobileFullWidth}`}
         >
-          Let&apos;s get started <ArrowRight size={20} aria-hidden="true" />
+          Let&apos;s Get Started <ArrowRight size={20} aria-hidden="true" />
+        </button>
+      }
+      footer={
+        <button
+          type="button"
+          onClick={complete}
+          disabled={isCompleting}
+          aria-busy={isCompleting}
+          className={styles.skip}
+        >
+          <span aria-live="polite">
+            {isCompleting ? "Skipping…" : "Skip Onboarding"}
+          </span>
         </button>
       }
     />

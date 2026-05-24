@@ -7,11 +7,13 @@ import { prisma } from "@/lib/db";
 import { sendOrderPaidEmail } from "@/lib/email";
 import { formatCurrency } from "@/lib/utils/format-currency";
 import { logger } from "@/lib/utils/logger";
+import { logPaymentEvent } from "@/lib/payment-log";
+import { env } from "@/lib/env";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const secretHash = process.env.FLW_SECRET_HASH;
+  const secretHash = env.FLW_SECRET_HASH;
   const signature = request.headers.get("verif-hash");
 
   if (!secretHash || !signature || !safeEqual(signature, secretHash)) {
@@ -43,30 +45,28 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ status: "ok" }, { status: 200 });
   }
 
+  void logPaymentEvent(order.id, "webhook.received", {
+    flwEventId: data.id,
+    flwStatus: data.status,
+  });
+
   if (order.status !== "pending") {
     logger.info("webhook.order_already_settled", { txRef, status: order.status });
     return NextResponse.json({ status: "ok" }, { status: 200 });
   }
 
+  void logPaymentEvent(order.id, "verification.started", {
+    source: "webhook",
+    transactionId: data.id,
+  });
+
   try {
-    let verification;
-    if (process.env.FLW_SECRET_KEY?.includes("mock")) {
-      verification = {
-        data: {
-          status: data.status,
-          amount: data.amount,
-          currency: data.currency,
-          flw_ref: data.flw_ref,
-        },
-      };
-    } else {
-      verification = await verifyTransaction(data.id);
-    }
+    const verification = await verifyTransaction(data.id);
 
     const verifiedAmountKobo = Math.round(verification.data.amount * 100);
     if (
       verification.data.status !== "successful" ||
-      verifiedAmountKobo !== order.amount ||
+      verifiedAmountKobo < order.amount ||
       verification.data.currency !== "NGN"
     ) {
       logger.warn("webhook.verification_mismatch", {
@@ -75,18 +75,45 @@ export async function POST(request: Request): Promise<NextResponse> {
         actualAmount: verifiedAmountKobo,
         status: verification.data.status,
       });
+      void logPaymentEvent(order.id, "verification.failed", {
+        source: "webhook",
+        reason: "amount_mismatch",
+        expectedAmount: order.amount,
+        actualAmount: verifiedAmountKobo,
+        flwStatus: verification.data.status,
+        currency: verification.data.currency,
+      });
       await markOrderFailed(txRef);
+      void logPaymentEvent(order.id, "order.failed", {
+        source: "webhook",
+        reason: "verification_failed",
+      });
       return NextResponse.json({ status: "ok" }, { status: 200 });
+    }
+
+    void logPaymentEvent(order.id, "verification.passed", {
+      source: "webhook",
+      chargedAmount: verifiedAmountKobo,
+    });
+
+    const gwRef = verification.data.flw_ref;
+    if (!gwRef) {
+      logger.warn("webhook.missing_flw_ref", { txRef });
     }
 
     const result = await markOrderPaid(
       txRef,
-      verification.data.flw_ref ?? "",
+      gwRef ?? "",
       new Date(),
     );
 
     if (result) {
       logger.info("webhook.order_paid", { txRef, orderId: result.order.id });
+      void logPaymentEvent(order.id, "order.paid", {
+        source: "webhook",
+        gatewayReference: gwRef,
+        amount: order.amount,
+      });
       try {
         const product = await prisma.product.findUnique({
           where: { id: order.productId },
@@ -108,6 +135,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
   } catch (err) {
     logger.error("webhook.verification_error", { txRef, error: String(err) });
+    void logPaymentEvent(order.id, "verification.failed", {
+      source: "webhook",
+      reason: "api_error",
+      error: String(err),
+    });
+    return NextResponse.json({ status: "error" }, { status: 500 });
   }
 
   return NextResponse.json({ status: "ok" }, { status: 200 });
